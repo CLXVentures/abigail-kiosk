@@ -1,0 +1,23 @@
+# Temporary one-off: pulls one live Shopify tile and mirrors it (lossless). Removed after use.
+name: flip-tile
+on:
+  push:
+    paths: ['.github/workflows/flip-tile.yml']
+permissions:
+  contents: write
+jobs:
+  flip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y -qq libjpeg-turbo-progs
+          mkdir -p tmp
+          curl -sSL -o tmp/sabina_orig.jpg "https://cdn.shopify.com/s/files/1/0746/9115/0021/files/10478647115973_FP_01_G.jpg?v=1796003333"
+          file tmp/sabina_orig.jpg
+          jpegtran -flip horizontal -copy all -perfect -outfile tmp/sabina_flipped.jpg tmp/sabina_orig.jpg
+          git config user.name "flip-tile"
+          git config user.email "noreply@github.com"
+          git add tmp
+          git commit -m "tmp: Sabina Hoop tile, original + mirrored"
+          git push
